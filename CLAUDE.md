@@ -20,3 +20,5 @@ Unofficial Zalo desktop client (Rust/GPUI). Upstream: github.com/todo-laterx/zal
 - Own builds have no `ZALUX_UPDATER_PUBKEY`; fine since updater never self-installs for .deb.
 - `scripts/package-linux.sh` patched to honor `ZALUX_PKG_VERSION` (only upstream file touched; keep diffs to upstream files small to avoid merge conflicts).
 - App data: `~/.local/share/me.zalo.lite.unofficial/` (keyring service `me.zalo.lite.unofficial`). Reinstalling the package keeps it.
+- Window close on GNOME Wayland: use upstream's CSD titlebar (`render_csd_titlebar` in src/ui/mod.rs, since v1.1.0). Own chat-header X was dropped (277693e) as a duplicate.
+- After each `sync`: check whether upstream now does something our branch also does; prefer upstream's and drop ours.
