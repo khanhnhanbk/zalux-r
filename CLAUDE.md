@@ -1,0 +1,22 @@
+# zalux-r (Novian's fork, local only)
+
+Unofficial Zalo desktop client (Rust/GPUI). Upstream: github.com/todo-laterx/zalux-r.
+
+## Branches / remotes
+- `upstream` = todo-laterx/zalux-r. `main` tracks `upstream/main`, never edit it.
+- `novian` = Novian's changes on top. All edits go here. Never push anywhere.
+
+## Run / build / install
+- Dev run: `cargo run --release --bin zalux-r`
+- Build .deb + install over system package: `scripts/novian-install.sh`
+- Pull upstream, merge into `novian`, build, install: `scripts/novian-install.sh sync`
+- Check: `cargo check --bin zalux-r`; installed version: `dpkg -l zalux-r` (expect `X.Y.Z+novian.<sha>`)
+
+## Build deps (Ubuntu)
+`sudo apt install libvulkan-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libfontconfig1-dev libasound2-dev libopus-dev libdbus-1-dev libssl-dev cmake pkg-config dpkg-dev`
+
+## Settled decisions
+- Install via .deb (not AppImage): updater treats /usr/bin install as `SystemPackage` and never overwrites it, only notifies. That notice = signal to run `sync`.
+- Own builds have no `ZALUX_UPDATER_PUBKEY`; fine since updater never self-installs for .deb.
+- `scripts/package-linux.sh` patched to honor `ZALUX_PKG_VERSION` (only upstream file touched; keep diffs to upstream files small to avoid merge conflicts).
+- App data: `~/.local/share/me.zalo.lite.unofficial/` (keyring service `me.zalo.lite.unofficial`). Reinstalling the package keeps it.

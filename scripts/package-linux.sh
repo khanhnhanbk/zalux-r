@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-VERSION="$(awk -F'"' '/^version *=/{print $2; exit}' Cargo.toml)"
+VERSION="${ZALUX_PKG_VERSION:-$(awk -F'"' '/^version *=/{print $2; exit}' Cargo.toml)}"
 ARCH="$(uname -m)"
 DEB_ARCH="amd64"
 [[ "$ARCH" == "aarch64" ]] && DEB_ARCH="arm64"
