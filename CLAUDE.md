@@ -22,3 +22,4 @@ Unofficial Zalo desktop client (Rust/GPUI). Upstream: github.com/todo-laterx/zal
 - App data: `~/.local/share/me.zalo.lite.unofficial/` (keyring service `me.zalo.lite.unofficial`). Reinstalling the package keeps it.
 - Window close on GNOME Wayland: use upstream's CSD titlebar (`render_csd_titlebar` in src/ui/mod.rs, since v1.1.0). Own chat-header X was dropped (277693e) as a duplicate.
 - After each `sync`: check whether upstream now does something our branch also does; prefer upstream's and drop ours.
+- Vietnamese typing (ibus-bamboo, Wayland): use bamboo's pre-edit mode for zalux. Direct mode breaks because gpui-pre-linux ignores `zwp_text_input_v3::Event::DeleteSurroundingText` (wayland/client.rs), so old chars are never deleted. Patching the vendored crate was rejected (re-port on every gpui bump).
