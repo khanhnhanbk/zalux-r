@@ -9,6 +9,8 @@ pub mod notification;
 pub mod single_instance;
 pub mod sound;
 pub mod voice;
+#[cfg(target_os = "linux")]
+pub mod xdg_activation;
 pub mod tray;
 pub mod updater;
 pub mod window_state;

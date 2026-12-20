@@ -161,6 +161,10 @@ fn open_main_window(
             *reopening_main.borrow_mut() = false;
             cx.update(|cx| {
                 cx.activate(true);
+                #[cfg(target_os = "linux")]
+                if let Some(t) = system::tray::take_activation_token() {
+                    let _ = handle.update(cx, |_, w, _| system::xdg_activation::activate(w, t));
+                }
             });
         }
         Err(err) => {
@@ -914,6 +918,10 @@ fn main() {
                             .update(cx, |_, window, _| window.is_window_active())
                             .unwrap_or(false);
                         if is_active {
+                            #[cfg(target_os = "linux")]
+                            if let Some(t) = system::tray::take_activation_token() {
+                                let _ = h.update(cx, |_, w, _| system::xdg_activation::activate(w, t));
+                            }
                             return;
                         }
                         // Trên Linux/Wayland, GPUI chưa hỗ trợ `window.activate_window()` nên cửa sổ

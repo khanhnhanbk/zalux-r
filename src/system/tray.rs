@@ -26,6 +26,23 @@ static TRAY_ALIVE: AtomicBool = AtomicBool::new(false);
 static INSTALLED_MS: AtomicI64 = AtomicI64::new(0);
 static EVENT_TX: std::sync::OnceLock<crate::system::EventTx> = std::sync::OnceLock::new();
 
+static XDG_TOKEN: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+pub fn take_activation_token() -> Option<String> {
+    XDG_TOKEN.lock().ok()?.take()
+}
+
+/// Shell (GNOME appindicator) sends an XDG activation token with the click; keep it so the
+/// window can be activated with it (else Mutter shows a busy cursor until timeout).
+pub(crate) fn stash_activation_token() {
+    #[cfg(target_os = "linux")]
+    if let Some(t) = ksni::current_xdg_activation_token() {
+        if let Ok(mut g) = XDG_TOKEN.lock() {
+            *g = Some(t);
+        }
+    }
+}
+
 pub const MENU_ECHO_GRACE_MS: i64 = 800;
 
 pub(crate) fn note_installed() {
@@ -465,10 +482,12 @@ mod platform {
         }
 
         fn activate(&mut self, _x: i32, _y: i32) {
+            crate::system::tray::stash_activation_token();
             self.emit(json!({ "action": "show-main" }));
         }
 
         fn secondary_activate(&mut self, _x: i32, _y: i32) {
+            crate::system::tray::stash_activation_token();
             self.emit(json!({ "action": "show-main" }));
         }
 
@@ -489,6 +508,7 @@ mod platform {
                 StandardItem {
                     label: t(lang, "Mở Zalux", "Open Zalux").to_string(),
                     activate: Box::new(|this: &mut Self| {
+                        crate::system::tray::stash_activation_token();
                         this.emit(json!({ "action": "show-main" }));
                     }),
                     ..Default::default()
