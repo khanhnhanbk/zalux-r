@@ -1,15 +1,17 @@
-# zalux-r (Novian's fork, local only)
+# zalux-r (Novian's fork)
 
 Unofficial Zalo desktop client (Rust/GPUI). Upstream: github.com/todo-laterx/zalux-r.
 
 ## Branches / remotes
 - `upstream` = todo-laterx/zalux-r. `main` tracks `upstream/main`, never edit it.
-- `novian` = Novian's changes on top. All edits go here. Never push anywhere.
+- `origin` = github.com/khanhnhanbk/zalux-r (public fork, GPLv3). Push only `novian` there, never `main` or `v*` tags (those trigger upstream's release/pages workflows).
+- `novian` = Novian's changes on top. All edits go here.
 
 ## Run / build / install
 - Dev run: `cargo run --release --bin zalux-r`
-- Build .deb + install over system package: `scripts/novian-install.sh`
-- Pull upstream, merge into `novian`, build, install: `scripts/novian-install.sh sync`
+- Default flow (no local build): `scripts/novian-install.sh sync` (merge upstream, push) then, when CI is green, `scripts/novian-install.sh get` (download + install).
+- CI: `.github/workflows/novian-deb.yml`, every push to `novian` replaces the `novian-latest` prerelease. Watch: `gh run watch -R khanhnhanbk/zalux-r`.
+- Local build + install (slow, blocks the machine): `scripts/novian-install.sh`
 - Check: `cargo check --bin zalux-r`; installed version: `dpkg -l zalux-r` (expect `X.Y.Z+novian.<sha>`)
 
 ## Build deps (Ubuntu)
