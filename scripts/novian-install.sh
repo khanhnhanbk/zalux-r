@@ -11,6 +11,7 @@ repo="khanhnhanbk/zalux-r"
 
 case "${1:-}" in
   sync)
+    git checkout novian
     git fetch upstream
     git rebase upstream/main  # stops on conflict: fix, git rebase --continue, then git push --force-with-lease origin novian
     git push --force-with-lease origin novian
