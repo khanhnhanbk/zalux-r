@@ -43,6 +43,13 @@ pub(crate) fn stash_activation_token() {
     }
 }
 
+/// Same token, delivered by the notification server's ActivationToken signal.
+pub(crate) fn set_activation_token(token: String) {
+    if let Ok(mut g) = XDG_TOKEN.lock() {
+        *g = Some(token);
+    }
+}
+
 pub const MENU_ECHO_GRACE_MS: i64 = 800;
 
 pub(crate) fn note_installed() {

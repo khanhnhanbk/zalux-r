@@ -424,21 +424,61 @@ fn show(req: &NotificationRequest) {
         .action("default", open_lbl)
         .action("open-thread", open_lbl);
 
-    let thread_id = req.thread_id.clone();
-    match n.show() {
-        Ok(handle) => {
-            handle.wait_for_action(move |action: &str| {
-                // "default"/"open-thread" = người dùng click; "__closed" bỏ.
-                if action == "__closed" {
-                    return;
+    // Own signal loop instead of notify-rust's wait_for_action: that one drops the
+    // ActivationToken signal GNOME sends before ActionInvoked, and without consuming it
+    // Mutter shows a busy cursor. Subscribe before show() so a fast click is not missed.
+    let Some(mut stream) = zbus::block_on(notif_signal_stream()) else {
+        debug!("[shell] notification DBus không subscribe được — bỏ qua");
+        return;
+    };
+    let id = match n.show() {
+        Ok(handle) => handle.id(),
+        Err(e) => return debug!("[shell] notification DBus lỗi ({e:?}) — bỏ qua"),
+    };
+    zbus::block_on(async {
+        use futures_lite::stream::StreamExt;
+        while let Some(Ok(msg)) = stream.next().await {
+            let hdr = msg.header();
+            let body = msg.body();
+            match hdr.member().map(|m| m.as_str()) {
+                Some("ActivationToken") => {
+                    if let Ok((nid, token)) = body.deserialize::<(u32, String)>() {
+                        if nid == id {
+                            super::tray::set_activation_token(token);
+                        }
+                    }
                 }
-                // Qua poller main thread: raise window trước rồi mới bật
-                // event (fallback emit thẳng khi shell không khả dụng).
-                super::tray::request_open_thread(thread_id);
-            });
+                // "default"/"open-thread" = người dùng click. Qua poller main thread:
+                // raise window trước rồi mới bật event.
+                Some("ActionInvoked") => {
+                    if let Ok((nid, _action)) = body.deserialize::<(u32, String)>() {
+                        if nid == id {
+                            super::tray::request_open_thread(req.thread_id.clone());
+                            return;
+                        }
+                    }
+                }
+                Some("NotificationClosed") => {
+                    if matches!(body.deserialize::<(u32, u32)>(), Ok((nid, _)) if nid == id) {
+                        return;
+                    }
+                }
+                _ => {}
+            }
         }
-        Err(e) => debug!("[shell] notification DBus lỗi ({e:?}) — bỏ qua"),
-    }
+    });
+}
+
+#[cfg(target_os = "linux")]
+async fn notif_signal_stream() -> Option<zbus::MessageStream> {
+    let conn = zbus::Connection::session().await.ok()?;
+    let rule = zbus::match_rule::MatchRule::builder()
+        .msg_type(zbus::message::Type::Signal)
+        .interface("org.freedesktop.Notifications")
+        .path("/org/freedesktop/Notifications")
+        .build()
+        .ok()?;
+    zbus::MessageStream::for_match_rule(rule, &conn, None).await.ok()
 }
 
 /// AppUserModelID cố định của Zalux trên Windows (dùng chung cho HKCU registry,
