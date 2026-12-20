@@ -358,6 +358,7 @@ fn pin_strangers_group(entries: &mut Vec<SidebarEntry>) {
 
 /// Đẩy các hội thoại đang có bản nháp (nhập chữ hoặc dán ảnh/tệp dở dang) lên đầu danh sách,
 /// sắp xếp theo thời gian chỉnh sửa nháp mới nhất giảm dần; giữ nguyên thứ tự tương đối của các mục còn lại.
+#[allow(dead_code)] // novian: call removed, kept for upstream's test
 pub fn promote_draft_entries(
     entries: &mut Vec<SidebarEntry>,
     draft_timestamps: &HashMap<String, i64>,
@@ -1946,7 +1947,7 @@ impl SidebarView {
             if strangers_pinned {
                 pin_strangers_group(&mut entries);
             }
-            promote_draft_entries(&mut entries, &draft_timestamps);
+            // novian: drafts keep their place; jumping to top while typing was distracting.
 
             let mut list_col = div().flex_1().min_h_0().w_full().flex().flex_col();
 

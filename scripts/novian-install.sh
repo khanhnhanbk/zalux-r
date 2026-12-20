@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Novian's fork build/install helper.
 #   (no arg)  build .deb locally and install it (slow, uses this machine)
-#   sync      merge upstream/main into novian and push; GitHub Actions builds the .deb
+#   sync      rebase novian onto upstream/main and force-push; GitHub Actions builds the .deb
 #   get       download the latest GitHub-built .deb (novian-latest release) and install it
 # Version = <Cargo version>+novian.<git sha>: sorts above the same upstream release,
 # below the next one, so `dpkg -l` shows which build is installed.
@@ -12,8 +12,8 @@ repo="khanhnhanbk/zalux-r"
 case "${1:-}" in
   sync)
     git fetch upstream
-    git merge --no-edit upstream/main  # stops here on conflict; fix, commit, rerun
-    git push origin novian
+    git rebase upstream/main  # stops on conflict: fix, git rebase --continue, then git push --force-with-lease origin novian
+    git push --force-with-lease origin novian
     echo "[novian] pushed; CI build: https://github.com/$repo/actions"
     exit 0 ;;
   get)
