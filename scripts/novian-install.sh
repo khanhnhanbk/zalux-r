@@ -18,7 +18,7 @@ case "${1:-}" in
     echo "[novian] pushed; CI build: https://github.com/$repo/actions"
     exit 0 ;;
   get)
-    tmp="$(mktemp -d)"
+    tmp="$(mktemp -d)"; chmod 755 "$tmp"  # let apt's _apt user read the .deb
     gh release download novian-latest -R "$repo" -p '*.deb' -D "$tmp"
     sudo apt install -y --allow-downgrades "$tmp"/*.deb
     rm -rf "$tmp"
