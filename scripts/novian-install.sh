@@ -19,9 +19,9 @@ case "${1:-}" in
     exit 0 ;;
   get)
     tmp="$(mktemp -d)"; chmod 755 "$tmp"  # let apt's _apt user read the .deb
+    trap 'rm -rf "$tmp"' EXIT  # never leave the .deb behind, even on failure
     gh release download novian-latest -R "$repo" -p '*.deb' -D "$tmp"
     sudo apt install -y --allow-downgrades "$tmp"/*.deb
-    rm -rf "$tmp"
     dpkg -l zalux-r | tail -1
     exit 0 ;;
 esac
@@ -36,4 +36,5 @@ scripts/package-linux.sh deb
 deb="dist/zalux-r_${ZALUX_PKG_VERSION}_amd64.deb"
 echo "[novian] installing $deb"
 sudo apt install -y --allow-downgrades "./$deb"
+rm -f "$deb"
 dpkg -l zalux-r | tail -1
